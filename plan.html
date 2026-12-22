@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Plan 3×: szeroka góra, wąska talia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F2F1EE; --surface:#FFFFFF; --ink:#000000; --muted:#6B6B6B; --line:#D6D5D1;
+  --accent:#2419B8; --accent-soft:#E4E3F7; --done:#000000; --on-done:#FFFFFF;
+}
+:root{color-scheme:light}
+:root.dark{
+  color-scheme:dark;
+  --bg:#000000; --surface:#141414; --ink:#F2F1EE; --muted:#9A9A9A; --line:#2E2E2E;
+  --accent:#7F78FF; --accent-soft:#1C1A3D; --done:#F2F1EE; --on-done:#000000;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);border:10px solid var(--surface);min-height:100vh;color:var(--ink);font-family:"Archivo",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.5;font-variation-settings:"wdth" 100}
+.wrap{max-width:760px;margin:0 auto;padding:28px 18px 80px}
+.yt{display:inline-block;margin-top:8px;font-size:14px;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.yt:hover{text-decoration-thickness:2px}
+.kicker{color:var(--muted);font-size:14px;margin:0 0 8px}
+h1{font-size:clamp(40px,10vw,76px);line-height:.92;margin:0 0 22px;font-weight:800;font-variation-settings:"wdth" 62;letter-spacing:-.01em}
+h1 span{display:block}
+h1 .narrow{color:var(--accent)}
+.stats{display:flex;flex-wrap:wrap;gap:8px 22px;margin:0 0 22px;color:var(--muted);font-size:14px}
+.stats b{color:var(--ink);font-size:22px;font-variation-settings:"wdth" 75;margin-right:3px}
+.note{background:var(--surface);border-left:3px solid var(--accent);padding:14px 16px;margin:0 0 26px;font-size:15px}
+.note p{margin:0 0 8px}.note p:last-child{margin:0}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+.week{font-size:15px;color:var(--muted);margin-right:auto}
+.week b{font-size:26px;color:var(--ink);font-variation-settings:"wdth" 70}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 13px;font-size:14px}
+button:hover{border-color:var(--ink)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+:root.dark button.primary{color:#000}
+.themebtn{float:right;margin-top:-4px}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.views{display:flex;gap:4px;margin:0 0 20px;border-bottom:2px solid var(--ink)}
+.views button{border:none;border-radius:8px 8px 0 0;background:transparent;padding:10px 14px;font-size:15px;font-weight:600;color:var(--muted)}
+.views button[aria-current="page"]{background:var(--ink);color:var(--bg)}
+.weekgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 20px}
+.day{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 8px;display:flex;flex-direction:column;gap:4px;min-height:118px;text-align:left;font:inherit;color:var(--ink)}
+button.day{cursor:pointer}
+.day{min-width:0}
+.day .dn{font-size:14px;font-weight:600;color:var(--ink)}
+.day select{width:100%;min-width:0;font:inherit;font-size:13px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);padding:4px 6px;margin:2px 0 4px}
+.day .open{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:4px;flex:1}
+.day .open:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+.day.sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.day.sel .ds{color:var(--bg);opacity:.8}
+.day.sel .dn{color:var(--bg)}
+.day.sel select{background:var(--ink);color:var(--bg);border-color:var(--bg)}
+.day.sel .progress{background:rgba(127,127,127,.45)}
+.day.sel .progress i{background:var(--bg)}
+.offplan{font-size:14px;color:var(--muted);margin:-10px 0 20px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.day .dt{font-weight:700;font-size:15px;overflow-wrap:anywhere;line-height:1.15;font-variation-settings:"wdth" 75}
+.day .ds{font-size:12px;color:var(--muted);margin-top:auto}
+button.day[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.day[aria-pressed="true"] .dn,button.day[aria-pressed="true"] .ds{color:var(--bg);opacity:.75}
+button.day[aria-pressed="true"] .progress{background:rgba(127,127,127,.45)}
+button.day[aria-pressed="true"] .progress i{background:var(--bg)}
+.day.rest{border-style:dashed}
+.day.sum{background:transparent;border-color:transparent;justify-content:center}
+.day.sum .row2{font-size:14px;color:var(--muted)}
+.day.sum .row2 b{color:var(--ink);font-size:20px;font-variation-settings:"wdth" 75;margin-right:4px}
+.day textarea{flex:1;width:100%;min-height:52px;resize:none;border:none;background:transparent;color:var(--ink);font:inherit;font-size:13px;line-height:1.35;padding:0}
+.day textarea::placeholder{color:var(--muted);opacity:.7}
+.day textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.timer{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 22px}
+.timer .tm{font-size:40px;font-weight:800;font-variation-settings:"wdth" 70;font-variant-numeric:tabular-nums;line-height:1;margin-right:auto}
+.timer .tm small{display:block;font-size:13px;font-weight:500;color:var(--muted);font-variation-settings:"wdth" 100;margin-top:4px}
+.timer.running{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.timer.running .tm{color:var(--accent)}
+.floatbar{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom, 0px));background:var(--ink);color:var(--bg);display:flex;align-items:center;gap:12px;justify-content:center;z-index:10}
+.floatbar b{font-size:22px;font-variant-numeric:tabular-nums;font-variation-settings:"wdth" 70}
+.floatbar button{background:var(--bg);color:var(--ink);border-color:var(--bg)}
+.sauna{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.sauna p{margin:2px 0 0;font-size:14px;color:var(--muted);max-width:52ch}
+.sauna button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.progress{height:4px;background:var(--line);border-radius:2px;margin:6px 0 0;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--done);width:0;transition:width .3s}
+.block{margin:0 0 22px}
+.block h2{font-size:22px;margin:0 0 4px;font-variation-settings:"wdth" 75}
+.block .sub{color:var(--muted);font-size:14px;margin:0 0 10px}
+.ex{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;margin:0 0 8px}
+.ex.pair{border-left:4px solid var(--accent)}
+.ex.complete{border-color:var(--done);box-shadow:inset 0 0 0 1px var(--done)}
+.ex-head{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.ex-name{font-weight:650;font-size:17px}
+.pairno{display:inline-block;font-size:12px;font-weight:600;color:var(--accent);margin-right:8px;vertical-align:2px}
+.swaprow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 10px}
+.swaprow select{font:inherit;font-size:14px;max-width:100%;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.addform{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;margin:0 0 12px;display:flex;flex-direction:column;gap:10px}
+.addform label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--muted);flex:1;min-width:120px}
+.addform input,.addform select{font:inherit;font-size:15px;padding:7px 8px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);width:100%}
+.addrow{display:flex;gap:10px;flex-wrap:wrap}
+.linkbtn{border:none;background:none;padding:0;color:var(--accent);text-decoration:underline;text-underline-offset:3px;font-size:14px;text-align:left}
+.ex-name .alt{font-weight:400;font-size:14px;color:var(--muted)}
+.vac{display:flex;align-items:center;gap:6px;font-size:12px;color:inherit;margin-top:2px;cursor:pointer}
+.vac input{accent-color:var(--accent);width:16px;height:16px;margin:0}
+.day.sel .vac input{accent-color:var(--bg)}
+.ex-scheme{font-variation-settings:"wdth" 75;font-weight:700;white-space:nowrap;font-size:17px}
+.ex-why{color:var(--muted);font-size:14px;margin:4px 0 10px}
+.tag{display:inline-block;font-size:12px;background:var(--accent-soft);color:var(--accent);padding:1px 7px;border-radius:5px;margin-right:6px;vertical-align:2px}
+.sets{display:flex;flex-direction:column;gap:6px}
+.setrow{display:flex;gap:8px;align-items:center}
+.setrow .unit{font-size:13px;color:var(--muted)}
+.setrow input{width:66px;padding:7px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:15px;text-align:right}
+.setrow input::placeholder{color:var(--muted);opacity:.6}
+.setrow.is-done input{border-color:var(--ink)}
+.set{width:38px;height:38px;border-radius:50%;padding:0;font-weight:600}
+.set[aria-pressed="true"]{background:var(--done);border-color:var(--done);color:var(--on-done)}
+.last{font-size:12px;color:var(--muted);margin-top:6px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:500}
+.scroll{overflow-x:auto}
+.form{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin:0 0 12px}
+.form label{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:3px}
+.form input{padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;width:110px}
+.rules{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.rules h3{margin:14px 0 4px;font-size:17px}.rules h3:first-child{margin-top:0}
+.rules p{margin:0 0 6px;font-size:15px}
+.sync{font-size:12px;color:var(--muted);margin-top:30px}
+.hidden{display:none}
+@media (max-width:560px){body{border-width:4px}.wrap{padding:22px 12px 60px}.weekgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.day{min-height:96px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <button class="themebtn" id="themeBtn">Tryb ciemny</button>
+  <p class="kicker">Plan pod rekompozycję, 3 treningi po ~50–55 min</p>
+  <h1><span>Szersza góra.</span><span class="narrow">Węższa talia.</span></h1>
+  <div class="stats">
+    <span><b>166</b>cm</span><span><b>68</b>kg</span><span><b>3</b>treningi / tydz.</span><span><b>~55</b>min</span>
+  </div>
+  <div class="note">
+    <p>Proporcje „athletic” budują trzy rzeczy: pełniejsza górna klatka, szersze barki (boczny akton) i szersze plecy. To optycznie zwęża talię i biodra. Dlatego wznosy bokiem i ściąganie drążka są w planie tak samo ważne jak wyciskanie.</p>
+    <p>Oponkę i boczki odsłoni niższy poziom tkanki tłuszczowej: lekki deficyt, dużo białka i kroki. Brzuch trenujemy porządnie w każdym dniu, żeby było co odsłaniać.</p>
+    <p>Domyślnie treningi są w poniedziałek, środę i piątek. Każdy dzień możesz zmienić w kafelku, najlepiej z dniem przerwy między treningami. W tygodniu, w którym dasz radę tylko 2 razy, zrób A i B. W dni wolne wpisz w kafelku, co robiłeś.</p>
+  </div>
+
+  <nav class="views" aria-label="Sekcje">
+    <button data-view="plan" aria-current="page">Plan tygodnia</button>
+    <button data-view="log">Dziennik</button>
+    <button data-view="rules">Zasady</button>
+  </nav>
+
+  <div id="planHead">
+    <div class="bar">
+      <div class="week">Tydzień <b id="weekNo">1</b></div>
+      <button id="clearBtn">Wyczyść ten trening</button>
+      <button id="newWeekBtn" class="primary">Zapisz i zacznij nowy tydzień</button>
+    </div>
+    <div class="weekgrid" id="weekgrid"></div>
+  </div>
+
+  <div id="view"></div>
+
+  <p class="sync">Wersja 12 (więcej klatki, białko, własne ćwiczenia)</p>
+  <p class="sync" id="sync">Zapisywanie: lokalnie w tej przeglądarce.</p>
+</div>
+
+<script>
+const POOL = {
+  // klatka
+  a1:{tag:"klatka",name:"Wyciskanie hantli na ławce skośnej (30°)",yt:"wyciskanie hantli na ławce skośnej",reps:"8–10",why:"Główne ćwiczenie planu. Górna część klatki daje efekt „pełniejszej” klatki w koszulce."},
+  a2:{tag:"klatka",name:"Wyciskanie hantli na ławce płaskiej",alt:"chest press na maszynie",reps:"8–10",why:"Środek klatki, pełny zakres ruchu, łokcie ok. 45° od tułowia."},
+  b2m:{tag:"klatka",name:"Wyciskanie na maszynie (chest press)",yt:"chest press maszyna",reps:"8–12",why:"Klatka bez martwienia się o stabilizację. Uchwyty na wysokości środka klatki."},
+  c1m:{tag:"klatka",name:"Wyciskanie na maszynie na skosie (incline chest press)",yt:"incline chest press maszyna",alt:"chest press z wyżej ustawionym siedziskiem",reps:"8–12",why:"Górna klatka na maszynie: łatwo dojść blisko upadku z dobrą techniką."},
+  a5:{tag:"klatka",name:"Rozpiętki na bramie",yt:"rozpiętki na bramie",alt:"pec deck",reps:"12–15",why:"Kształt i zarys klatki. Pauza 1 s w pełnym skurczu."},
+  c5:{tag:"klatka",name:"Rozpiętki na maszynie (pec deck)",yt:"pec deck",alt:"rozpiętki na bramie",reps:"12–15",why:"Wykończenie klatki, pauza 1 s w pełnym skurczu."},
+  // plecy
+  b1:{tag:"plecy",name:"Ściąganie drążka wyciągu szerokim chwytem",yt:"ściąganie drążka szerokim chwytem",reps:"8–10",why:"Szerokość pleców, czyli litera V. Łokcie do kieszeni, klatka do drążka."},
+  p1:{tag:"plecy",name:"Podciąganie z asystą",yt:"podciąganie na maszynie z asystą",alt:"ściąganie drążka wyciągu",reps:"6–10",assist:true,why:"Na maszynie z przeciwwagą albo z gumą. Wpisujesz ciężar asysty, więc mniejsza liczba oznacza postęp."},
+  c2:{tag:"plecy",name:"Ściąganie drążka wyciągu wąskim chwytem neutralnym",yt:"ściąganie drążka wąskim chwytem",reps:"10–12",why:"Dolne partie najszerszego, pełniejsza linia V."},
+  a3:{tag:"plecy",name:"Wiosłowanie hantlem jednorącz z oparciem o ławkę",alt:"wiosłowanie na maszynie z oparciem na klatkę",reps:"10–12",why:"Grubsze górne plecy i równowaga dla wyciskań."},
+  b5:{tag:"plecy",name:"Wiosłowanie siedząc na wyciągu",reps:"10–12",why:"Grubość środka pleców. Ściągnij łopatki, pauza 1 s."},
+  b13:{tag:"plecy",name:"Wyprosty tułowia na ławce rzymskiej",yt:"wyprosty tułowia na ławce rzymskiej",alt:"maszyna do prostowania pleców",reps:"12–15",why:"Dolne plecy i pośladki, lepsza postawa przy siedzącym trybie życia. Bez przeprostu na górze."},
+  // barki
+  a4:{tag:"barki",name:"Wznosy bokiem hantlami",yt:"wznosy bokiem hantlami",alt:"maszyna do wznosów bokiem",reps:"12–15",why:"Najważniejsze ćwiczenie „na proporcje”: szersze barki = węższa talia optycznie. Lekko, bez bujania."},
+  b7:{tag:"barki",name:"Wznosy bokiem na wyciągu jednorącz",yt:"wznosy bokiem na wyciągu jednorącz",alt:"wznosy bokiem hantlami",reps:"12–15",why:"Boczny akton ze stałym napięciem w całym ruchu."},
+  b3:{tag:"barki",name:"Wyciskanie hantli nad głowę siedząc",yt:"wyciskanie hantli nad głowę siedząc",alt:"maszyna do wyciskania nad głowę",reps:"8–10",why:"Przedni i boczny akton, stabilna obręcz barkowa."},
+  b4:{tag:"barki",name:"Face pull na wyciągu",yt:"face pull wyciąg",alt:"odwrotne rozpiętki na maszynie",reps:"12–15",why:"Tylny akton i górne plecy: barki „rozłożone”, nie zaokrąglone."},
+  c4:{tag:"barki",name:"Odwrotne rozpiętki na maszynie (reverse pec deck)",yt:"reverse pec deck",alt:"face pull na wyciągu",reps:"12–15",why:"Tylny akton: barki wyglądają szerzej z każdej strony."},
+  // ramiona
+  b6:{tag:"ramiona",name:"Uginanie ramion z hantlami na ławce skośnej",yt:"uginanie ramion z hantlami na ławce skośnej",alt:"modlitewnik lub maszyna do bicepsa",reps:"10–12",why:"Biceps w rozciągnięciu, dobre na kształt bez dużej masy."},
+  c6:{tag:"ramiona",name:"Uginanie ramion młotkowe",yt:"uginanie ramion młotkowe",alt:"uginanie liną na wyciągu",reps:"10–12",why:"Mięsień ramienny i przedramię: ręka wygląda grubiej z boku."},
+  a6:{tag:"ramiona",name:"Prostowanie ramion na wyciągu w dół (linka)",yt:"prostowanie ramion na wyciągu linka",reps:"12–15",why:"Triceps, czyli 2/3 objętości ramienia."},
+  c7:{tag:"ramiona",name:"Prostowanie ramion nad głową na wyciągu",yt:"prostowanie ramion nad głową wyciąg",alt:"prostowanie ramion na wyciągu w dół",reps:"12–15",why:"Długa głowa tricepsa, pracuje najlepiej w rozciągnięciu."},
+  // nogi
+  a1l:{tag:"nogi",name:"Prostowanie nóg na maszynie",yt:"prostowanie nóg na maszynie",reps:"12–15",why:"Przód ud. Spokojne tempo, pauza 1 s na górze."},
+  b1l:{tag:"nogi",name:"Uginanie nóg na maszynie (siedząc lub leżąc)",yt:"uginanie nóg na maszynie",reps:"10–12",why:"Tył ud. Powoli w dół."},
+  c1p:{tag:"nogi",name:"Prasa do nóg",yt:"prasa do nóg technika",reps:"12",why:"Całe nogi, bez dużego ciężaru. Nie prostuj kolan do końca na górze."},
+  // brzuch
+  a7:{tag:"brzuch",name:"Unoszenie nóg w podporze na poręczach (leg raises)",yt:"unoszenie nóg na poręczach captain's chair",alt:"unoszenie nóg w zwisie na drążku",reps:"10–15",why:"Twoje ulubione. Podwijaj miednicę na górze, bez bujania. Za łatwe? Proste nogi."},
+  a8m:{tag:"brzuch",name:"Brzuszki na maszynie",yt:"maszyna do brzuszków ab crunch",alt:"allahy na wyciągu",reps:"12–15",why:"Obciążony brzuch prosty. Ruch z zaokrąglenia tułowia, nie z bioder."},
+  b8:{tag:"brzuch",name:"Allahy (brzuszki na wyciągu klęcząc)",yt:"allahy brzuszki na wyciągu",alt:"brzuszki na maszynie",reps:"12–15",why:"Obciążony brzuch prosty, żeby „kaloryfer” był wyraźniejszy po redukcji."},
+  b10:{tag:"brzuch",name:"Reverse crunch na ławce",yt:"reverse crunch na ławce",reps:"12–15",why:"Dolna część brzucha. Trzymasz się ławki za głową, ruch z miednicy, powoli w dół."},
+  c8:{tag:"brzuch",name:"Unoszenie nóg leżąc na ławce",yt:"unoszenie nóg leżąc na ławce",reps:"12–15",why:"Leg raises w wersji na ławce. Lędźwia dociśnięte, nogi opuszczaj powoli."},
+  c12:{tag:"brzuch",name:"Brzuszki na ławce skośnej (głową w dół)",yt:"brzuszki na ławce skośnej",alt:"brzuszki na maszynie",reps:"12–15",why:"Górna część brzucha prostego. Za łatwe? Trzymaj talerz przy klatce."},
+  // core
+  a8:{tag:"core",name:"Pallof press na wyciągu",yt:"pallof press",alt:"stojąc bokiem do wyciągu, wypychasz uchwyt przed klatkę",reps:"10 / strona",why:"Skośne pracują stabilizująco, bez rozbudowy boków talii."},
+  c13:{tag:"core",name:"„Drwal” na wyciągu z góry na dół (woodchop)",yt:"drwal na wyciągu z góry na dół",alt:"Pallof press na wyciągu",reps:"12 / strona",why:"Lekki ciężar, ruch z tułowia, biodra stabilne. Nie więcej niż 2 serie, żeby nie poszerzać talii."},
+  b12:{tag:"core",name:"Spacer z hantlem w jednej ręce (suitcase carry)",yt:"suitcase carry",alt:"stanie z hantlem w jednej ręce, 30 s",reps:"30 m / strona",why:"Skośne pracują, żeby tułów się nie przechylał."}
+};
+const ALIAS = { a4:["c3"] };
+function EX(id){ return POOL[id] || (state.custom&&state.custom[id]) || null; }
+function allEx(){ return Object.assign({}, POOL, state.custom||{}); }
+let addingSlot = null;
+const TAGS = ["klatka","plecy","barki","ramiona","nogi","brzuch","core"];
+const TAGNAME = {klatka:"Klatka",plecy:"Plecy",barki:"Barki",ramiona:"Ramiona",nogi:"Nogi",brzuch:"Brzuch",core:"Core (stabilizacja)"};
+
+const PLAN = {
+  A:{ blocks:[
+    { title:"Rozgrzewka", sub:"5 min: rowerek lub orbitrek, krążenia ramion, 2 lekkie serie pierwszego ćwiczenia.", items:[] },
+    { title:"Część siłowa", sub:"Ćwiczenia z tym samym numerem pary robisz naprzemiennie: seria jednego, 60–90 s przerwy, seria drugiego.", items:[
+      {slot:"a1",ex:"a1",sets:4,pair:1},
+      {slot:"a1l",ex:"a1l",sets:2,pair:1},
+      {slot:"a3",ex:"a3",sets:3,pair:2},
+      {slot:"a4",ex:"a4",sets:4,pair:2},
+      {slot:"a5",ex:"a5",sets:3}
+    ]},
+    { title:"Blok brzucha", sub:"~10 min. Przerwy 45–60 s.", items:[
+      {slot:"a7",ex:"a7",sets:3},
+      {slot:"a8m",ex:"a8m",sets:3}
+    ]}
+  ]},
+  B:{ blocks:[
+    { title:"Rozgrzewka", sub:"5 min: rowerek, krążenia ramion, 2 lekkie serie chest pressu.", items:[] },
+    { title:"Część siłowa", sub:"Ćwiczenia z tym samym numerem pary robisz naprzemiennie.", items:[
+      {slot:"b2m",ex:"b2m",sets:4,pair:1,note:"Na początku treningu, na świeżo, bo klatka jest priorytetem."},
+      {slot:"b1l",ex:"b1l",sets:2,pair:1},
+      {slot:"b1",ex:"b1",sets:4,pair:2},
+      {slot:"b4",ex:"b4",sets:3,pair:2},
+      {slot:"b3",ex:"b3",sets:3}
+    ]},
+    { title:"Blok brzucha", sub:"~10 min. Przerwy 45–60 s.", items:[
+      {slot:"b8",ex:"b8",sets:3},
+      {slot:"b10",ex:"b10",sets:3}
+    ]}
+  ]},
+  C:{ blocks:[
+    { title:"Rozgrzewka", sub:"5 min: rowerek, krążenia ramion, 2 lekkie serie pierwszego ćwiczenia.", items:[] },
+    { title:"Część siłowa", sub:"Lżejszy dzień. Ćwiczenia z tym samym numerem pary robisz naprzemiennie.", items:[
+      {slot:"c1m",ex:"c1m",sets:4,pair:1},
+      {slot:"c1p",ex:"c1p",sets:2,pair:1},
+      {slot:"c2",ex:"c2",sets:3,pair:2},
+      {slot:"c3",ex:"a4",sets:3,pair:2,note:"Ostatnia seria: po upadku zmniejsz ciężar o ok. 30% i dokończ (drop set)."}
+    ]},
+    { title:"Blok brzucha", sub:"~8 min. Przerwy 45–60 s.", items:[
+      {slot:"c8",ex:"c8",sets:3},
+      {slot:"c13",ex:"c13",sets:2}
+    ]},
+    { title:"Ramiona, jeśli starczy czasu", sub:"Robisz na zmianę, z krótką przerwą. Gdy brakuje czasu, pomiń ten blok, a nie brzuch.", items:[
+      {slot:"c6",ex:"c6",sets:2,pair:3},
+      {slot:"c7",ex:"c7",sets:2,pair:3}
+    ]}
+  ]}
+};
+const SLOTS = {}; ["A","B","C"].forEach(d=>PLAN[d].blocks.forEach(b=>b.items.forEach(it=>{ SLOTS[it.slot]={...it, day:d}; })));
+
+let state = { week:1, done:{}, kg:{}, log:{}, rest:{}, sauna:{}, vac:{}, timer:{}, swap:{}, custom:{}, prot:{}, schedule:null, history:[], body:[] };
+const WEEK = [
+  {k:"mon",d:"Poniedziałek",s:"Pon",t:"A"},{k:"tue",d:"Wtorek",s:"Wt"},{k:"wed",d:"Środa",s:"Śr",t:"B"},
+  {k:"thu",d:"Czwartek",s:"Czw"},{k:"fri",d:"Piątek",s:"Pt",t:"C"},{k:"sat",d:"Sobota",s:"Sob"},{k:"sun",d:"Niedziela",s:"Nie"}
+];
+const TITLES = {A:"A: klatka + brzuch",B:"B: klatka, plecy, barki",C:"C: góra + ramiona"};
+let view = "plan";
+function sched(){ if(!state.schedule){ state.schedule={}; WEEK.forEach(w=>state.schedule[w.k]=w.t||""); } return state.schedule; }
+function setDay(k,val){
+  const sc=sched();
+  if(val){ WEEK.forEach(w=>{ if(w.k!==k && sc[w.k]===val) sc[w.k]=""; }); }
+  sc[k]=val; save(); render();
+}
+let tab = "A";
+let db = null, docRef = null, saveTimer = null;
+const LS_KEY = "plan2x_state_v1";
+
+function lsLoad(){ try{ const s = localStorage.getItem(LS_KEY); if(s) state = Object.assign(state, JSON.parse(s)); }catch(e){} ['done','kg','log','rest','sauna','vac','timer','swap','custom','prot'].forEach(k=>{ if(!state[k]) state[k]={}; }); }
+function lsSave(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){} }
+function save(){
+  lsSave();
+  if(!docRef) return;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async ()=>{
+    try{ await docRef.set(JSON.parse(JSON.stringify(state))); setSync("Zapisano na Twoim koncie."); }
+    catch(e){ setSync("Nie udało się zapisać na koncie, dane są w tej przeglądarce."); }
+  }, 600);
+}
+function setSync(t){ document.getElementById("sync").textContent = "Zapisywanie: " + t; }
+
+function hasVals(arr){ return Array.isArray(arr) && arr.some(x=>x && (x.kg||x.reps)); }
+function exOf(slot){ const x=state.swap&&state.swap[slot]; return (x && EX(x)) ? x : SLOTS[slot].ex; }
+function keyOf(slot){ const ex=exOf(slot); return ex===SLOTS[slot].ex ? slot : slot+"|"+ex; }
+function exOfKey(k){ if(k.includes("|")) return k.split("|")[1]; return SLOTS[k] ? SLOTS[k].ex : k; }
+function ids(ex){ return [ex, ...(ALIAS[ex]||[])]; }
+function lastSets(ex){
+  for(let i=state.history.length-1;i>=0;i--){
+    const h=state.history[i];
+    for(const id of ids(ex)) if(h.log && hasVals(h.log[id])) return {sets:h.log[id], week:h.week};
+    for(const id of ids(ex)) if(h.kg && h.kg[id]) return {sets:[{kg:h.kg[id]}], week:h.week, same:true};
+  }
+  return null;
+}
+function fmtSet(x,unit){ if(!x) return "–"; const k=x.kg?String(x.kg).replace(".",",")+" kg":""; const r=x.reps?x.reps+(unit==="s"?" s":""):""; return k&&r? k+" × "+r : (k||r||"–"); }
+function maxKg(h,ex){
+  for(const id of ids(ex)){
+    if(h.log && hasVals(h.log[id])){ const n=h.log[id].map(x=>parseFloat(String(x&&x.kg||"").replace(",","."))).filter(v=>!isNaN(v)); if(n.length) return String(Math.max(...n)).replace(".",","); }
+  }
+  for(const id of ids(ex)) if(h.kg&&h.kg[id]) return h.kg[id];
+  return "–";
+}
+function daySlots(day){ return PLAN[day].blocks.flatMap(b=>b.items); }
+function pct(day){
+  let tot=0, d=0;
+  daySlots(day).forEach(it=>{ tot+=it.sets; d+=(state.done[keyOf(it.slot)]||[]).slice(0,it.sets).filter(Boolean).length; });
+  return tot? Math.round(d/tot*100):0;
+}
+function weekLog(){
+  const order={A:0,B:1,C:2};
+  const keys=Object.keys(state.log).sort((x,y)=>{ const dx=SLOTS[x.split("|")[0]], dy=SLOTS[y.split("|")[0]]; return (dx?order[dx.day]:-1)-(dy?order[dy.day]:-1); });
+  const out={};
+  keys.forEach(k=>{ if(hasVals(state.log[k])) out[exOfKey(k)]=state.log[k]; });
+  return out;
+}
+function swapOptions(slot){
+  const cur=exOf(slot), tag=EX(cur).tag;
+  const near = tag==="brzuch"?["core"] : tag==="core"?["brzuch"] : [];
+  const order=[tag,...near,...TAGS.filter(t=>t!==tag && !near.includes(t))];
+  return order.map(t=>{
+    const opts=Object.entries(allEx()).filter(([id,e])=>e.tag===t && id!==cur);
+    return opts.length? `<optgroup label="${TAGNAME[t]}">${opts.map(([id,e])=>`<option value="${id}">${esc(e.name)}${e.custom?' (własne)':''}</option>`).join("")}</optgroup>` : "";
+  }).join("") + `<optgroup label="Spoza listy"><option value="__add">+ Dodaj własne ćwiczenie…</option></optgroup>`;
+}
+function esc(s){ const d=document.createElement("div"); d.textContent=s; return d.innerHTML; }
+
+function render(){
+  setTimeout(tick,0);
+  document.getElementById("weekNo").textContent = state.week;
+  document.querySelectorAll(".views button").forEach(b=>{ if(b.dataset.view===view) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
+  document.getElementById("planHead").classList.toggle("hidden", view!=="plan");
+  const v = document.getElementById("view");
+  if(view==="log"){ v.innerHTML = renderLog(); bindLog(); return; }
+  if(view==="rules"){ v.innerHTML = rulesHtml(); return; }
+  renderWeek();
+  const run=tRunning(tab), el=tElapsed(tab);
+  v.innerHTML = `<h2 style="font-size:28px;margin:0 0 12px;font-variation-settings:'wdth' 70">${TITLES[tab]}</h2>
+    <div class="timer ${run?'running':''}" id="timerBox">
+      <div class="tm"><span data-live="${tab}">${fmtTime(el)}</span><small>${run?'Trening trwa':el?'Zatrzymany':'Czas na siłowni'}</small></div>
+      ${run? `<button class="primary" id="tStop">Zakończ</button>`
+           : `<button class="primary" id="tStart">${el?'Wznów':'Start'}</button>${el?'<button id="tReset">Zeruj</button>':''}`}
+    </div>` + PLAN[tab].blocks.map(b=>`
+    <section class="block">
+      <h2>${b.title}</h2><p class="sub">${b.sub}</p>
+      ${b.items.map(it=>{
+        const ex=exOf(it.slot), e=EX(ex), k=keyOf(it.slot), swapped=ex!==it.ex;
+        const done = state.done[k]||[];
+        const all = done.slice(0,it.sets).filter(Boolean).length===it.sets;
+        const last = lastSets(ex);
+        const unit = /\bs\b/.test(e.reps) && !/kg/.test(e.reps) ? "s" : "powt.";
+        const cur = state.log[k]||[];
+        return `<div class="ex ${it.pair?'pair':''} ${all?'complete':''}">
+          <div class="ex-head"><div class="ex-name">${it.pair?`<span class="pairno">Para ${it.pair}</span>`:""}${e.name}${e.alt?` <span class="alt">(zamiennik: ${e.alt})</span>`:""}</div><div class="ex-scheme">${it.sets} × ${e.reps}</div></div>
+          <p class="ex-why"><span class="tag">${e.tag}</span>${e.custom?'Twoje ćwiczenie.':e.why}${it.note&&!swapped?" "+it.note:""}</p>
+          <div class="swaprow">
+            <select data-slot="${it.slot}" aria-label="Zamień ćwiczenie"><option value="">Zamień ćwiczenie…</option>${swapOptions(it.slot)}</select>
+            ${swapped?`<button class="linkbtn" data-restore="${it.slot}">Przywróć z planu: ${esc(POOL[it.ex].name)}</button>`:""}
+            ${e.custom?`<button class="linkbtn" data-delcustom="${ex}">Usuń z listy</button>`:""}
+          </div>
+          ${addingSlot===it.slot?`<div class="addform">
+            <label>Nazwa ćwiczenia<input id="addName" maxlength="80" placeholder="np. Wyciskanie na maszynie Hammer"></label>
+            <div class="addrow">
+              <label>Partia<select id="addTag">${TAGS.map(t=>`<option value="${t}" ${t===e.tag?'selected':''}>${TAGNAME[t]}</option>`).join("")}</select></label>
+              <label>Powtórzenia<input id="addReps" maxlength="20" value="${esc(e.reps)}"></label>
+            </div>
+            <div class="addrow"><button class="primary" id="addSave">Dodaj i użyj tutaj</button><button id="addCancel">Anuluj</button></div>
+          </div>`:""}
+          <div class="sets">
+            ${Array.from({length:it.sets},(_,i)=>{
+              const c=cur[i]||{};
+              const p=last? (last.same? last.sets[0] : (last.sets[i]||{})) : {};
+              return `<div class="setrow ${done[i]?'is-done':''}">
+                <button class="set" data-k="${k}" data-i="${i}" aria-pressed="${!!done[i]}" aria-label="Odhacz serię ${i+1}">${i+1}</button>
+                <input inputmode="decimal" aria-label="Seria ${i+1}: ${e.assist?'ciężar asysty':'ciężar'} w kg" data-k="${k}" data-i="${i}" data-f="kg" value="${esc(c.kg||"")}" placeholder="${esc(p.kg||"–")}"><span class="unit">${e.assist?'kg asysty ×':'kg ×'}</span>
+                <input inputmode="numeric" aria-label="Seria ${i+1}: ${unit==='s'?'czas w sekundach':'powtórzenia'}" data-k="${k}" data-i="${i}" data-f="reps" value="${esc(c.reps||"")}" placeholder="${esc(p.reps||"–")}"><span class="unit">${unit}</span>
+              </div>`;}).join("")}
+          </div>
+          <a class="yt" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent((e.yt||e.name)+' technika')}">Zobacz, jak to zrobić (YouTube)</a>
+          ${last?`<div class="last">Ostatnio (tydzień ${last.week}): ${esc(last.same? last.sets[0].kg+' kg' : last.sets.map(x=>fmtSet(x,unit)).join(', '))}</div>`:`<div class="last">Jeszcze nie robione. Wpisz ciężar, od którego zaczynasz.</div>`}
+        </div>`;
+      }).join("")}
+    </section>`).join("") + `
+    <section class="block"><h2>Po treningu</h2>
+      <div class="sauna">
+        <div><strong>Sauna (opcjonalnie)</strong>
+        <p>2–3 wejścia po 8–15 min, między nimi schłodzenie i kilka minut odpoczynku. Wypij 0,5–1 l wody. Najpierw zrób bieżnię, saunę na sam koniec.</p></div>
+        <button id="saunaBtn" aria-pressed="${!!state.sauna[tab]}">${state.sauna[tab]?'Sauna zaliczona':'Odhacz saunę'}</button>
+      </div>
+    </section>`;
+  const tS=document.getElementById("tStart"), tT=document.getElementById("tStop"), tR=document.getElementById("tReset");
+  if(tS) tS.onclick=()=>timerStart(tab); if(tT) tT.onclick=()=>timerStop(tab); if(tR) tR.onclick=()=>timerReset(tab);
+  document.getElementById("saunaBtn").onclick=()=>{ state.sauna[tab]=!state.sauna[tab]; save(); render(); };
+  v.querySelectorAll("select[data-slot]").forEach(x=>x.onchange=()=>{
+    const slot=x.dataset.slot; if(!x.value) return;
+    if(x.value==="__add"){ addingSlot=slot; render(); const n=document.getElementById("addName"); if(n) n.focus(); return; }
+    if(x.value===SLOTS[slot].ex) delete state.swap[slot]; else state.swap[slot]=x.value;
+    save(); render();
+  });
+  const aS=document.getElementById("addSave"), aC=document.getElementById("addCancel");
+  if(aC) aC.onclick=()=>{ addingSlot=null; render(); };
+  if(aS) aS.onclick=()=>{
+    const name=document.getElementById("addName").value.trim();
+    if(!name){ document.getElementById("addName").focus(); return; }
+    const id="u"+Date.now().toString(36);
+    state.custom[id]={name, tag:document.getElementById("addTag").value, reps:document.getElementById("addReps").value.trim()||"8–12", custom:true};
+    state.swap[addingSlot]=id; addingSlot=null; save(); render();
+  };
+  v.querySelectorAll("[data-delcustom]").forEach(b=>b.onclick=()=>{
+    const id=b.dataset.delcustom;
+    if(!confirm("Usunąć „"+state.custom[id].name+"” z listy? Miejsca w planie, gdzie go używasz, wrócą do ćwiczenia z planu. Wyniki w historii zostaną.")) return;
+    Object.keys(state.swap).forEach(sl=>{ if(state.swap[sl]===id) delete state.swap[sl]; });
+    delete state.custom[id]; save(); render();
+  });
+  v.querySelectorAll("[data-restore]").forEach(b=>b.onclick=()=>{ delete state.swap[b.dataset.restore]; save(); render(); });
+  v.querySelectorAll(".set").forEach(b=>b.onclick=()=>{
+    const id=b.dataset.k, i=+b.dataset.i;
+    state.done[id] = state.done[id]||[];
+    state.done[id][i] = !state.done[id][i];
+    save(); render();
+  });
+  v.querySelectorAll("input[data-f]").forEach(inp=>inp.oninput=()=>{
+    const id=inp.dataset.k, i=+inp.dataset.i;
+    state.log[id] = state.log[id]||[];
+    state.log[id][i] = Object.assign({}, state.log[id][i]||{}, {[inp.dataset.f]: inp.value.trim()});
+    save();
+  });
+}
+
+function tElapsed(t){ const x=state.timer[t]||{}; return (x.dur||0) + (x.start? Date.now()-x.start : 0); }
+function tRunning(t){ return !!(state.timer[t]&&state.timer[t].start); }
+function fmtTime(ms){ const sec=Math.floor(ms/1000), h=Math.floor(sec/3600), m=Math.floor(sec%3600/60), s2=sec%60; return (h? h+":"+String(m).padStart(2,"0") : String(m).padStart(2,"0"))+":"+String(s2).padStart(2,"0"); }
+function fmtMin(ms){ return Math.round(ms/60000)+" min"; }
+function timerStart(t){ const x=state.timer[t]||{}; if(!x.start){ x.start=Date.now(); state.timer[t]=x; } save(); render(); }
+function timerStop(t){ const x=state.timer[t]; if(x&&x.start){ x.dur=(x.dur||0)+Date.now()-x.start; x.start=null; } save(); render(); }
+function timerReset(t){ if(!confirm("Wyzerować stoper tego treningu?")) return; delete state.timer[t]; save(); render(); }
+function tick(){
+  document.querySelectorAll("[data-live]").forEach(el=>{ el.textContent=fmtTime(tElapsed(el.dataset.live)); });
+  const running=["A","B","C"].find(tRunning);
+  let bar=document.getElementById("floatbar");
+  const showBar = running && !(view==="plan" && tab===running && isTimerVisible());
+  if(showBar){
+    if(!bar){ bar=document.createElement("div"); bar.id="floatbar"; bar.className="floatbar"; document.body.appendChild(bar); }
+    if(bar.dataset.t!==running){
+      bar.dataset.t=running;
+      bar.innerHTML=`<span>Trening ${running}</span><b data-live="${running}">${fmtTime(tElapsed(running))}</b><button id="fbOpen">Pokaż</button><button id="fbStop">Zakończ</button>`;
+      bar.querySelector("#fbStop").onclick=()=>timerStop(running);
+      bar.querySelector("#fbOpen").onclick=()=>{ view="plan"; tab=running; render(); document.getElementById("timerBox").scrollIntoView({behavior:"smooth",block:"center"}); };
+    }
+  } else if(bar){ bar.remove(); }
+}
+function isTimerVisible(){ const el=document.getElementById("timerBox"); if(!el) return false; const r=el.getBoundingClientRect(); return r.bottom>0 && r.top<window.innerHeight; }
+setInterval(tick,1000); window.addEventListener("scroll",()=>tick(),{passive:true});
+
+function renderWeek(){
+  const g=document.getElementById("weekgrid");
+  const sc=sched();
+  const focused = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.rest : null;
+  const opts = k => `<select data-day="${k}" aria-label="Co w ten dzień">
+      <option value="" ${!sc[k]?'selected':''}>Wolne</option>
+      ${["A","B","C"].map(t=>`<option value="${t}" ${sc[k]===t?'selected':''}>Trening ${t}</option>`).join("")}
+    </select>`;
+  g.innerHTML = WEEK.map(w=>{
+    const t=sc[w.k];
+    return t ? `
+    <div class="day ${tab===t?'sel':''}">
+      <span class="dn">${w.s}</span>${opts(w.k)}
+      <button class="open" data-t="${t}" aria-pressed="${tab===t}">
+        <span class="dt">${TITLES[t]}</span>
+        <span class="ds">${pct(t)}% serii${tElapsed(t)>=60000||tRunning(t)?' · '+(tRunning(t)?'trwa':fmtMin(tElapsed(t))):''}${state.sauna[t]?' + sauna':''}</span>
+        <div class="progress"><i style="width:${pct(t)}%"></i></div>
+      </button>
+      <label class="vac"><input type="checkbox" data-vac="${w.k}" ${state.vac[w.k]?'checked':''}> Próżnia w domu</label>
+      <label class="vac"><input type="checkbox" data-prot="${w.k}" ${state.prot[w.k]?'checked':''}> Białko ~120 g</label>
+    </div>` : `
+    <div class="day rest">
+      <span class="dn">${w.s}</span>${opts(w.k)}
+      <textarea data-rest="${w.k}" aria-label="${w.d}: co robiłeś" placeholder="Co robiłeś?">${esc(state.rest[w.k]||"")}</textarea>
+      <label class="vac"><input type="checkbox" data-vac="${w.k}" ${state.vac[w.k]?'checked':''}> Próżnia w domu</label>
+      <label class="vac"><input type="checkbox" data-prot="${w.k}" ${state.prot[w.k]?'checked':''}> Białko ~120 g</label>
+    </div>`;
+  }).join("") + (()=>{
+    const trained=["A","B","C"].filter(t=>pct(t)>0).length;
+    const saunas=Object.values(state.sauna).filter(Boolean).length;
+    const active=WEEK.filter(w=>!sc[w.k] && (state.rest[w.k]||"").trim()).length;
+    return `<div class="day sum" aria-label="Podsumowanie tygodnia">
+      <span class="dn">Ten tydzień</span>
+      <span class="row2"><b>${trained}/3</b>treningi</span>
+      <span class="row2"><b>${saunas}</b>sauna</span>
+      <span class="row2"><b id="vacCount">${WEEK.filter(w=>state.vac[w.k]).length}/7</b>próżnia</span>
+      <span class="row2"><b id="protCount">${WEEK.filter(w=>state.prot[w.k]).length}/7</b>białko</span>
+      <span class="row2"><b id="activeCount">${active}</b>aktywne dni wolne</span>
+    </div>`;
+  })();
+  const planned = Object.values(sc).filter(Boolean);
+  const off = ["A","B","C"].filter(t=>!planned.includes(t));
+  let el=document.getElementById("offplan");
+  if(!el){ el=document.createElement("div"); el.id="offplan"; el.className="offplan"; g.after(el); }
+  el.innerHTML = off.length ? `Nieprzypisane w tym tygodniu: ${off.map(t=>`<button data-t="${t}">${TITLES[t]}</button>`).join("")}` : "";
+  el.classList.toggle("hidden", !off.length);
+  g.querySelectorAll(".open").forEach(b=>b.onclick=()=>{ tab=b.dataset.t; render(); });
+  el.querySelectorAll("button").forEach(b=>b.onclick=()=>{ tab=b.dataset.t; render(); });
+  g.querySelectorAll("select").forEach(x=>x.onchange=()=>{ if(x.value) tab=x.value; setDay(x.dataset.day, x.value); });
+  g.querySelectorAll("input[data-prot]").forEach(c=>c.onchange=()=>{
+    state.prot[c.dataset.prot]=c.checked; save();
+    const el=document.getElementById("protCount"); if(el) el.textContent=WEEK.filter(w=>state.prot[w.k]).length+"/7";
+  });
+  g.querySelectorAll("input[data-vac]").forEach(c=>c.onchange=()=>{
+    state.vac[c.dataset.vac]=c.checked; save();
+    const el=document.getElementById("vacCount"); if(el) el.textContent=WEEK.filter(w=>state.vac[w.k]).length+"/7";
+  });
+  g.querySelectorAll("textarea").forEach(t=>{
+    t.oninput=()=>{ state.rest[t.dataset.rest]=t.value; save(); };
+    t.onchange=()=>{ const el=document.getElementById("activeCount"); if(el) el.textContent=WEEK.filter(w=>!sched()[w.k] && (state.rest[w.k]||"").trim()).length; };
+  });
+  if(focused){ const t=g.querySelector(`[data-rest="${focused}"]`); if(t) t.focus(); }
+}
+
+function rulesHtml(){
+  return `<section class="block"><h2>Zasady</h2><div class="rules">
+    <h3>Klatka: technika</h3><p>Łopatki ściągnięte i opuszczone przez całą serię, klatka „wypchnięta” do góry. Na dole pełne rozciągnięcie z pauzą 1 s, bez odbijania. Ostatnią serię każdego ćwiczenia na klatkę rób do 0–1 powtórzenia w zapasie. Jeśli bardziej czujesz barki i triceps niż klatkę, zmniejsz ciężar i zwolnij opuszczanie.</p>
+    <h3>Progresja</h3><p>Gdy we wszystkich seriach zrobisz górną granicę powtórzeń z dobrą techniką, dołóż najmniejszy możliwy ciężar i wróć do dolnej granicy. Zostawiaj 1–2 powtórzenia zapasu.</p>
+    <h3>Tempo i przerwy</h3><p>Opuszczanie 2–3 s. Przerwy 60–90 s w parach, 90–120 s przy pierwszym ćwiczeniu. Trening ma 7–8 ćwiczeń i ok. 20 serii, więc z parami powinien zamknąć się w 50–55 min. Jeśli brakuje czasu, skracaj od końca: najpierw ręce w C, potem ostatnie ćwiczenie siłowe. Brzucha nie pomijaj. Gdy dwa treningi wypadają dzień po dniu, w drugim zrób o jedną serię mniej w każdym ćwiczeniu.</p>
+    <h3>Odżywianie: to teraz decyduje o efektach</h3><p>Talia i klatka ruszą dopiero przy realnym, lekkim deficycie i wysokim białku. Trening tego nie nadrobi.</p><p><b>Przez pierwsze 2 tygodnie</b> zapisuj jedzenie (np. w Fitatu), żeby zobaczyć, ile naprawdę jesz. Orientacyjny cel to ok. 1950–2050 kcal dziennie przy zapotrzebowaniu ok. 2300–2400 kcal. To szacunek: jeśli po 2–3 tygodniach talia stoi, zejdź o 150 kcal.</p><p><b>Potem proste zasady:</b> białko w każdym posiłku, porcja wielkości dłoni, łącznie ok. 120–130 g dziennie (odhaczasz w kafelku dnia). Pół talerza warzyw do obiadu i kolacji. Bez kalorii w płynach: soków, słodkich napojów, alkoholu. Weekend pod kontrolą, bo to tam najczęściej wraca nadmiar z tygodnia.</p>
+    <h3>Poza siłownią: bieżnia zamiast kroków</h3><p>Pełne 8–10 tys. kroków to ok. 70–85 min marszu, więc nie ma sensu gonić tej liczby na bieżni. Zamiast tego po każdym treningu zrób 20–30 min marszu pod górę: nachylenie 8–12%, prędkość 4,5–5,5 km/h, bez trzymania się poręczy. To ok. 2,5–3,5 tys. kroków i ok. 150–250 kcal na sesję. W dni bez siłowni wystarczy zwykły ruch, np. schody zamiast windy albo 10 min spaceru po posiłku.</p>
+    <h3>Codziennie w domu (ok. 5 min)</h3><p>Próżnia brzuszna: 3 × 20–30 s. Najlepiej rano, na czczo albo przed posiłkiem. Stań lub uklęknij, zrób pełny wydech i wciągnij pępek jak najmocniej do kręgosłupa, oddychając płytko. Działa najlepiej robiona często i krótko, dlatego jest codziennie, a nie na siłowni. Odhaczasz ją w kafelku dnia.</p><p>Opcjonalnie, jeśli masz ochotę: dead bug 2 × 8 na stronę i deska 2 × 30–45 s. To ćwiczenia na macie, które wypadły z siłowni.</p>
+    <h3>Wymiana ćwiczeń</h3><p>Pod każdym ćwiczeniem jest lista „Zamień ćwiczenie”. Na górze listy są ćwiczenia na tę samą partię mięśni, niżej pozostałe. Zamiana zostaje na stałe, aż klikniesz „Przywróć z planu”. Ostatnie wyniki idą za ćwiczeniem, a nie za miejscem w planie, więc po zamianie widzisz wartości z ostatniego razu, gdy to ćwiczenie robiłeś. Wymieniaj na ćwiczenie z tej samej grupy, żeby nie rozjechać proporcji planu.</p><p>Ćwiczenia spoza listy dodajesz przez „+ Dodaj własne ćwiczenie…” na końcu listy zamiany. Zostaje na stałe w puli i możesz go użyć w każdym miejscu planu. Link do YouTube też działa, bo wyszukuje po nazwie. Usuwasz je przyciskiem „Usuń z listy”, a wpisane wyniki zostają w historii.</p><p>W nawiasie przy mniej typowych ćwiczeniach jest prostszy zamiennik na maszynie albo wyciągu. Przy podciąganiu z asystą wpisujesz ciężar asysty: im mniej, tym lepiej.</p>
+    <h3>Stoper</h3><p>Kliknij Start po wejściu na siłownię, a Zakończ po ostatnim ćwiczeniu, przed bieżnią i sauną. Stoper liczy dalej, nawet gdy zablokujesz telefon albo zamkniesz aplikację. Jeśli trening regularnie trwa dłużej niż 70–75 min, skróć przerwy albo pilnuj par ćwiczeń.</p>
+    <h3>Sauna</h3><p>Dobrze działa na relaks i regenerację, ale nie spala tkanki tłuszczowej. Spadek wagi po saunie to woda, która wraca po wypiciu. Nie wchodź odwodniony, nie łącz z alkoholem i wyjdź, jeśli kręci Ci się w głowie.</p>
+    <h3>Dni tygodnia</h3><p>W kafelku wybierz z listy, czy to dzień wolny, czy trening A, B albo C. Przypisanie treningu do nowego dnia zdejmuje go ze starego. Układ zostaje na kolejny tydzień, więc zmieniasz go tylko wtedy, gdy plan się przesuwa. Staraj się nie robić dwóch treningów dzień po dniu. Jeśli się nie da, w drugim dniu zrób o jedną serię mniej w każdym ćwiczeniu.</p>
+    <h3>Dni wolne</h3><p>Wpisuj w kafelkach, co robiłeś: bieżnię, spacer, basen, rower. W historii tygodni zobaczysz, ile było ruchu poza siłownią.</p>
+    <h3>Co 6–8 tygodni</h3><p>Zrób lżejszy tydzień (mniej serii, ten sam ciężar) i sprawdź obwód talii w dzienniku. Jeśli talia stoi w miejscu przez 3–4 tygodnie, zmniejsz nieco kalorie albo dołóż kroki.</p>
+  </div></section>`;
+}
+
+function renderLog(){
+  const body = [...state.body].reverse();
+  const hist = [...state.history].reverse();
+  const keyEx = ["a1","b2m","c1m","a4","b1"];
+  return `<section class="block"><h2>Waga i talia</h2>
+    <p class="sub">Mierz raz w tygodniu, rano na czczo. Talię w linii pępka, na swobodnym wydechu. To najlepszy wskaźnik, czy oponka się zmniejsza.</p>
+    <div class="form">
+      <label>Data<input type="date" id="bDate" value="${new Date().toISOString().slice(0,10)}"></label>
+      <label>Waga (kg)<input id="bKg" inputmode="decimal" placeholder="68"></label>
+      <label>Talia (cm)<input id="bWaist" inputmode="decimal" placeholder="np. 80"></label>
+      <button class="primary" id="bAdd">Dodaj pomiar</button>
+    </div>
+    ${body.length?`<div class="scroll"><table><tr><th>Data</th><th>Waga</th><th>Talia</th><th></th></tr>
+      ${body.map((r,i)=>`<tr><td>${esc(r.date)}</td><td>${esc(r.kg||"–")}</td><td>${esc(r.waist||"–")}</td><td><button data-del="${body.length-1-i}" aria-label="Usuń pomiar">Usuń</button></td></tr>`).join("")}
+    </table></div>`:`<p class="sub">Brak pomiarów. Dodaj pierwszy, żeby mieć punkt odniesienia.</p>`}
+  </section>
+  <section class="block"><h2>Historia tygodni</h2>
+    <p class="sub">Tydzień trafia tutaj po kliknięciu „Zapisz i zacznij nowy tydzień”. Pokazuję najwyższy ciężar z kluczowych ćwiczeń.</p>
+    ${hist.length?`<div class="scroll"><table><tr><th>Tydz.</th><th>A</th><th>B</th><th>C</th><th>Sauna</th><th>Próżnia</th><th>Białko</th><th>Dni wolne</th>${keyEx.map(id=>`<th>${EX(id).name.split(" ").slice(0,2).join(" ")}</th>`).join("")}</tr>
+      ${hist.map(h=>`<tr><td>${h.week}</td><td>${h.pA}%${h.time&&h.time.A?' · '+h.time.A+' min':''}</td><td>${h.pB}%${h.time&&h.time.B?' · '+h.time.B+' min':''}</td><td>${h.pC!=null?h.pC+'%':'–'}${h.time&&h.time.C?' · '+h.time.C+' min':''}</td><td>${h.sauna!=null?h.sauna+'×':'–'}</td><td>${h.vac!=null?h.vac+'/7':'–'}</td><td>${h.prot!=null?h.prot+'/7':'–'}</td><td style="min-width:180px">${esc(h.rest? WEEK.filter(w=>h.rest[w.k]).map(w=>w.s+': '+h.rest[w.k]).join('; ') || '–' : '–')}</td>${keyEx.map(id=>`<td>${esc(maxKg(h,id))}</td>`).join("")}</tr>`).join("")}
+    </table></div>`:`<p class="sub">Jeszcze nic. Po pierwszym tygodniu zobaczysz tu swoje ciężary.</p>`}
+  </section>`;
+}
+function bindLog(){
+  document.getElementById("bAdd").onclick=()=>{
+    const kg=document.getElementById("bKg").value.trim(), waist=document.getElementById("bWaist").value.trim();
+    if(!kg && !waist) return;
+    state.body.push({date:document.getElementById("bDate").value, kg, waist});
+    state.body.sort((a,b)=>a.date<b.date?-1:1);
+    save(); render();
+  };
+  document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{ state.body.splice(+b.dataset.del,1); save(); render(); });
+}
+
+document.querySelectorAll(".views button").forEach(b=>b.onclick=()=>{ view=b.dataset.view; render(); });
+document.getElementById("clearBtn").onclick=()=>{
+  if(!confirm("Wyczyścić odhaczone serie, saunę i stoper w tym treningu? Wpisane ciężary i powtórzenia zostaną.")) return;
+  daySlots(tab).forEach(it=>delete state.done[keyOf(it.slot)]);
+  delete state.sauna[tab];
+  delete state.timer[tab];
+  save(); render();
+};
+document.getElementById("newWeekBtn").onclick=()=>{
+  if(!confirm("Zapisać tydzień "+state.week+" w historii i zacząć nowy?")) return;
+  state.history.push({week:state.week, pA:pct("A"), pB:pct("B"), pC:pct("C"), kg:{...state.kg}, log:JSON.parse(JSON.stringify(weekLog())), rest:Object.fromEntries(Object.entries(state.rest).filter(([k,v])=>v && !sched()[k])), schedule:{...sched()}, sauna:Object.values(state.sauna).filter(Boolean).length, vac:WEEK.filter(w=>state.vac[w.k]).length, prot:WEEK.filter(w=>state.prot[w.k]).length, time:Object.fromEntries(['A','B','C'].map(t=>[t,Math.round(tElapsed(t)/60000)])), date:new Date().toISOString().slice(0,10)});
+  state.week++; state.done={}; state.log={}; state.kg={}; state.rest={}; state.sauna={}; state.vac={}; state.prot={}; state.timer={};
+  save(); render();
+};
+
+function applyTheme(){
+  let dark=false; try{ dark = localStorage.getItem("plan2x_theme")==="dark"; }catch(e){}
+  document.documentElement.classList.toggle("dark", dark);
+  document.getElementById("themeBtn").textContent = dark ? "Tryb jasny" : "Tryb ciemny";
+}
+document.getElementById("themeBtn").onclick=()=>{
+  const dark=!document.documentElement.classList.contains("dark");
+  try{ localStorage.setItem("plan2x_theme", dark?"dark":"light"); }catch(e){}
+  applyTheme();
+};
+applyTheme();
+lsLoad(); render();
+
+(async ()=>{
+  try{
+    if(!window.claude || !window.claude.use) return;
+    const [d, u] = await Promise.all([claude.use("db"), claude.use("user")]);
+    if(!d || !u) return;
+    const id = await u.id();
+    if(!id) return;
+    db = d; docRef = db.doc("data/users/"+id+"/plan");
+    const snap = await docRef.get();
+    if(snap.exists && (snap.data().history||[]).length >= state.history.length){ state = Object.assign({week:1,done:{},kg:{},log:{},rest:{},sauna:{},vac:{},timer:{},swap:{},custom:{},prot:{},history:[],body:[]}, snap.data()); ['done','kg','log','rest','sauna','vac','timer','swap','custom','prot'].forEach(k=>{ if(!state[k]) state[k]={}; }); lsSave(); render(); }
+    else save();
+    setSync("na Twoim koncie Claude, prywatnie.");
+  }catch(e){ docRef=null; }
+})();
+</script>
+</body>
+</html>
